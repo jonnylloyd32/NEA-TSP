@@ -19,16 +19,21 @@ from tkinter.ttk import *
 from PIL import Image, ImageTk
 
 
-#print(nx.__version__)
-#using tkinter to create the user intferface
 
-
-
-
-
-#tk.Radiobutton(root, text="A", variable=algorithmChoice, value=1).pack(anchor=tk.W)
-#tk.Radiobutton(root, text="B", variable=algorithmChoice, value=2).pack(anchor=tk.W)
-
+class Route:
+    def __init__(self, cities):
+        self.cities = cities
+    def distance(self):
+        total_distance = 0
+        for i in range(len(self.cities)):
+            current_city = self.cities[i]
+            next_city = self.cities[(i + 1) % len(self.cities)]
+            total_distance += current_city.distanceTo(next_city)
+        return total_distance
+    def addCity(self, city):
+        self.cities.append(city)
+    def getCities(self):
+        return self.cities
 
 
 #creates the city class and give each object x and y coordinate parameters
@@ -267,7 +272,7 @@ class BruteForce(tspSolver):
     
     def solve(self, cities):
         if len(cities) > 12:
-            print("WARNING: MANY NODES PRESENT WILL TAKE GAES")
+            print("WARNING: MANY NODES PRESENT WILL TAKE AGES")
         
         
         print(cities)
@@ -307,8 +312,6 @@ class BruteForce(tspSolver):
 
 
 #HeldKarp solver class
-#its given my brain aids so it can fook right off
-#prick.
 
 class HeldKarp(tspSolver):
     def solve(self, cities):
@@ -423,9 +426,7 @@ class HeldKarp(tspSolver):
 #If that lower bound is already worse than the best complete route we've found, don't explore that branch.
 #Otherwise, keep exploring it.
 #Once all cities are visited, calculate the complete route and update the best route.
-#
-        
-
+#        
 
 
 
