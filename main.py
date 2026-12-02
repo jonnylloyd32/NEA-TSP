@@ -1,4 +1,4 @@
-from fileinput import filename
+from stat import filemode
 import matplotlib.pyplot as plt
 #import matplotlib.ticker as ticker
 #import networkx as nx
@@ -17,6 +17,8 @@ from tkinter import filedialog
 from tkinter import ttk
 from tkinter.ttk import *
 from PIL import Image, ImageTk
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from fileinput import filename
 
 
 
@@ -562,6 +564,7 @@ def run_solver(algorithmChoice):
     progress_window.title("Calculating...")
     progress_window.geometry("400x300")
     progress_window.resizable(False, False)
+
     try:
         cities = loadCities(coordinateChoice.get())
 
@@ -597,7 +600,114 @@ def run_solver(algorithmChoice):
 
 
 
-        
+class TSPapplication:
+
+    def __init__(self, root):
+
+        self.root = root
+
+        self.root.title("TSP Solver")
+        self.root.geometry("3000x1500")
+
+        self.algorithmChoice = tk.IntVar(value=1)
+        self.coordinateChoice = tk.StringVar(
+            value="Short_Coords.txt"
+        )
+
+        self.create_widgets()
+
+
+    #---RUNS THE CODE---
+    def run_solver(self):
+        algorithmChoice = self.algorithmChoice.get()
+
+    #MENU GRAPHICS
+    def menu_background_gif(self):
+        pass
+    bgGif = Image.open("EarthRotating.gif")
+    bgFrames = []
+
+    #ANIMATES THE ROTATING EARTH GIF FOR THE MENU
+    try:
+        while True:
+            frame_image = bgGif.copy().resize((1500,1200), Image.LANCZOS)
+            frame = ImageTk.PhotoImage(frame_image)
+
+            bgFrames.append(frame)
+            bgGif.seek(len(bgFrames))
+    except EOFError:
+        pass
+
+
+    def create_widgets(self):
+        #MAIN TITLE CARD
+
+        title = tk.Label(self.root, text = "Travelling Salesman Problem solver", font = ("Helvetica", 48, "bold"))
+        title.pack(pady= 20)
+        instruction = tk.Label(self.root, text="Choose a TSP algorithm")
+        instruction.pack(pady=10, padx = 10)
+
+        #SIDEBAR 
+        sidebar = tk.Frame(self.root)
+        sidebar.pack(side="left", fill="y",padx=20, pady=20)
+
+
+        #FRAMING THE ALGORITHMS RADIOBUTTONS
+        tk.Radiobutton(sidebar, text="Nearest Neighbour", variable=self.algorithmChoice, value=1).pack(anchor="w")
+        tk.Radiobutton(sidebar, text="Brute Force", variable=self.algorithmChoice, value=2).pack(anchor="w")
+        tk.Radiobutton(sidebar, text="Two Opt", variable=self.algorithmChoice, value=3).pack(anchor="w")
+        tk.Radiobutton(sidebar, text = "Held Karp", variable = self.algorithmChoice, value = 4).pack(anchor = "w")
+        tk.Radiobutton(sidebar, text ="Branch and Bound", variable = self.algorithmChoice, value = 5).pack(anchor = "w")
+
+
+        #OUTPUT LABELS:
+
+        self.resultsFrame = tk.Frame(self.root, bd = 2, relief = "solid")
+        self.resultsFrame.pack(side = "right", fill = "both", expand = True, padx = 20, pady = 20)
+
+        self.distanceLabel = tk.Label(self.resultsFrame, text = "Distance: --", font = ("Helvetica", 14))
+        self.distanceLabel.pack(pady=10)
+
+        self.runtimeLabel = tk.Label(self.resultsFrame, text = "Runtime: --", font = ("Helvetica", 14))
+        self.runtimeLabel.pack(pady=10)
+
+
+        #FILE BUTTONS
+        tk.Button(sidebar, text = "Choose File", command = self.choose_file).pack(pady=10)
+        tk.Button(sidebar, text = "Default coordinates", command = lambda:self.coordinateChoice.set("Coords.txt"))
+
+        tk.Button(sidebar, text="default coords", command = lambda: filename.set("Coords.txt")).place(x=20, y=20)
+        tk.Button(sidebar, text = "Add your coordinate file", command = self.choose_file).place(x=20, y=60)
+
+
+
+
+    def open_default_coords(self):
+        filename = loadDefaultCities
+            #title = "default coordinates (testing)",
+
+
+    def choose_file(self):
+
+        coordinateChoice = tk.StringVar(value="Short_Coords.txt")
+
+        filename = filedialog.askopenfilename(
+            title="Select coordinate file",
+            filetypes=[("Text files","*.txt")]
+        )
+
+
+
+
+
+    def coordinate_buttons(self):
+        pass
+
+
+
+
+'''
+
         progress_window.geometry("700x300+1200+100")
 
         gifFrame = tk.Frame(progress_window)
@@ -607,7 +717,6 @@ def run_solver(algorithmChoice):
         gif_label.pack(side=tk.LEFT, padx=10)
 
         distanceReveal = tk.Label(gifFrame, text = "Calculating distance: ", font = ("Book Antiqua", 14))
-        #distanceReveal.pack(side = tk.LEFT, pady = 80)
         distanceReveal.pack()
         
         timerLabel = tk.Label(gifFrame, text="Runtime: ", font = ("Helvetica", 14))
@@ -655,45 +764,24 @@ def run_solver(algorithmChoice):
     except Exception as e:
         messagebox.showerror("Error", str(e))
 
-'''
-def chooseFile():
-    display = tk.Toplevel(root)
-    display.title("file: ")
-    display.geometry("50x150")
-    display.resizable(False, False)
-
-
-
-    filename = filedialog.askopenfilename(
-        title="Select coordinate file",
-        filetypes=[("Text files", "*.txt"), ("All files", "*.*")]
-    )
-
-    if filename:
-        coordinateChoice.set(filename)
-
-
-'''
-
-    
 
 
 root = tk.Tk()
 root.title("TSP Solver")
 root.geometry("3000x1500")
 
-#background gif handling
-bgGif = Image.open("EarthRotating.gif")
-bgFrames = []
-try:
-    while True:
-        frame_image = bgGif.copy().resize((1500,1200), Image.LANCZOS)
-        frame = ImageTk.PhotoImage(frame_image)
-
-        bgFrames.append(frame)
-        bgGif.seek(len(bgFrames))
-except EOFError:
-    pass
+##background gif handling
+#bgGif = Image.open("EarthRotating.gif")
+#bgFrames = []
+#try:
+#    while True:
+#        frame_image = bgGif.copy().resize((1500,1200), Image.LANCZOS)
+#        frame = ImageTk.PhotoImage(frame_image)
+#
+#        bgFrames.append(frame)
+#        bgGif.seek(len(bgFrames))
+#except EOFError:
+#    pass
 
 bgLabel = tk.Label(root)
 bgLabel.place(x = 20, y = 20, relwidth=1, relheight=1)
@@ -707,25 +795,25 @@ animate_bg()
 
 
 
-
-title = tk.Label(root, text="TSP Solver", font = ("Helvetica", 48, "bold"))
-title.pack(pady=20)
-
-
+##TITLE SCREEN
+#title = tk.Label(root, text="TSP Solver", font = ("Helvetica", 48, "bold"))
+#title.pack(pady=20)
 
 
-#variables that represent the choice of the radiobuttons
-algorithmChoice = tk.IntVar(value=1)
-coordinateChoice = tk.StringVar(value="Short_Coords.txt")
-
-def chooseFile():
-    filename = filedialog.askopenfilename(title = "select coordinate file", filetypes= [("Text Files", "*.txt")])
-    if filename:
-        coordinateChoice.set(filename)
 
 
-    #return filename
-6
+##variables that represent the choice of the radiobuttons
+#algorithmChoice = tk.IntVar(value=1)
+#coordinateChoice = tk.StringVar(value="Short_Coords.txt")
+#
+#def chooseFile():
+#    filename = filedialog.askopenfilename(title = "select coordinate file", filetypes= [("Text Files", "*.txt")])
+#    if filename:
+#        coordinateChoice.set(filename)#
+#
+#
+#    #return filename
+
 
 #frames the menu with pixel measurements
 menu = tk.Frame(root, width=500, height=100)
@@ -761,7 +849,12 @@ runButton.pack(pady = 10)
 
 
 
+'''
 
+def main():
+    root = tk.Tk()
+    #app = TSPApplication(root)
+    root.mainloop()
 
-
-root.mainloop()
+if __name__ == "__main__":
+    main()
