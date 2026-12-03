@@ -1,3 +1,5 @@
+from calendar import c
+from os import times
 from stat import filemode
 import matplotlib.pyplot as plt
 #import matplotlib.ticker as ticker
@@ -103,7 +105,7 @@ def loadDefaultCities():
     cities = []
     file = "Coords.txt"
     try:
-        with open() as file:
+        with open(file) as file:
                 for line in file:
                     x, y = map(float, line.strip().split(","))
                     cities.append(City(x, y))
@@ -558,45 +560,7 @@ class TSP:
         return self.strategy.solve(cities)
 
 
-def run_solver(algorithmChoice):
 
-    progress_window = tk.Toplevel(root)
-    progress_window.title("Calculating...")
-    progress_window.geometry("400x300")
-    progress_window.resizable(False, False)
-
-    try:
-        cities = loadCities(coordinateChoice.get())
-
-        if algorithmChoice == 1:
-            solver = TSP(NN())
-
-        elif algorithmChoice == 2:
-            solver = TSP(BruteForce())
-
-        elif algorithmChoice == 3:
-            solver = TSP(twoOpt())
-
-        elif algorithmChoice == 4:
-            solver = TSP(HeldKarp())
-
-        elif algorithmChoice == 5:
-            solver = TSP(BranchandBound())
-        else:
-            messagebox.showerror("Error", "Please select an algorithm.")
-            return
-
-        timeStart = time.perf_counter()
-        gif = Image.open("hood_irony_walking.gif")
-        frames = []
-
-        try:
-            while True:
-                frame = ImageTk.PhotoImage(gif.copy())
-                frames.append(frame)
-                gif.seek(len(frames))
-        except:
-            pass
 
 
 
@@ -609,251 +573,204 @@ class TSPapplication:
         self.root.title("TSP Solver")
         self.root.geometry("3000x1500")
 
-        self.algorithmChoice = tk.IntVar(value=1)
-        self.coordinateChoice = tk.StringVar(
-            value="Short_Coords.txt"
-        )
+        self.algorithmChoice = tk.IntVar(value = 1)
+        self.coordinateChoice = tk.StringVar(value = "Short_Coords.txt")
 
         self.create_widgets()
 
+        self.totalDistance = 0
+        self.runtime = 0
 
-    #---RUNS THE CODE---
+        #self.backgroundGIF()
+
+
+
+
+
+
     def run_solver(self):
+
+
         algorithmChoice = self.algorithmChoice.get()
 
-    #MENU GRAPHICS
-    def menu_background_gif(self):
-        pass
-    bgGif = Image.open("EarthRotating.gif")
-    bgFrames = []
+        try:
 
-    #ANIMATES THE ROTATING EARTH GIF FOR THE MENU
-    try:
-        while True:
-            frame_image = bgGif.copy().resize((1500,1200), Image.LANCZOS)
-            frame = ImageTk.PhotoImage(frame_image)
 
-            bgFrames.append(frame)
-            bgGif.seek(len(bgFrames))
-    except EOFError:
-        pass
+
+            cities = loadCities(self.coordinateChoice.get())
+            choice = self.algorithmChoice.get()
+
+            
+            #gif = Image.open("hood_irony_walking.gif")
+            #frames = []
+#
+#            try:
+#                while True:
+#                    frame = ImageTk.PhotoImage(gif.copy())
+#                    frames.append(frame)
+#                    gif.seek(len(frames))
+#            except:
+#                pass
+
+            cities = loadCities(self.coordinateChoice.get())
+
+            if algorithmChoice == 1:
+                solver = TSP(NN())
+
+            elif algorithmChoice == 2:
+                solver = TSP(BruteForce())
+
+            elif algorithmChoice == 3:
+                solver = TSP(twoOpt())
+
+            elif algorithmChoice == 4:
+                solver = TSP(HeldKarp())
+
+            elif algorithmChoice == 5:
+                solver = TSP(BranchandBound())
+            else:
+                messagebox.showerror("Error", "Please select an algorithm.")
+                return
+
+
+            #TIMER
+            timeStart = time.perf_counter()
+            route = solver.solve(cities)
+            runtime = time.perf_counter() - timeStart
+
+            
+
+            #UPDATES DISTANCE AND TIME
+            self.distanceLabel.config(text = f"Distance: {self.totalDistance:.2f} km")
+            self.runtimeLabel.config(text = f"Runtime: {runtime:.6f} s")
+
+            Plotter(route).drawGraph()
+
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
+
+        #UPDATES DISTANCE AND TIMER
+
+        totalDistance = self.distance_calculation(route)
+        self.distanceLabel.config(text=f"Distance: {self.totalDistance:.6f} km")
+
+        self.runtimeLabel.config(text = (f"Time: {self.runtime}"))
+
+
+
+
+    #BACKGROUND GIF GRAPHICS
+    def backgroundGIF(self):
+
+        self.bgGif = Image.open("EarthRotating.gif")
+        self.bgFrames = []
+        try:
+            while True:
+
+                frame_image = self.bgGif.copy().resize((3000, 1500), Image.LANCZOS)
+                self.bgFrames.append(ImageTk.PhotoImage(frame_image))
+                self.bgGif.seek(len(self.bgFrames))
+
+        except EOFError:
+            pass
+
+        self.background_label = tk.Label(self.root)
+        self.background_label.place(x=0, y=0, relwidth=1, relheight=1)
+
+        #self.animateBackground()
+
+
+
+
+    
+    #ANIMATING THE BACKGROUND GIF
+
+    #def animateBackground(self, frame_number=0):
+    #    self.background_label.config(image = self.bgFrames[frame_number])
+    #    self.root.after(100, self.animateBackground, (frame_number + 1) % len(self.bgFrames))
+
+
+
+
+
+
+    def distance_calculation(self, route):
+        self.totalDistance = 0
+
+        for i in range(len(route)):
+            geographicDistance = geographicDistanceCalc(route[i], route[(i + 1) % len(route)])
+            self.totalDistance += geographicDistance
+
+
+        return self.totalDistance
+
 
 
     def create_widgets(self):
-        #MAIN TITLE CARD
+
 
         title = tk.Label(self.root, text = "Travelling Salesman Problem solver", font = ("Helvetica", 48, "bold"))
         title.pack(pady= 20)
         instruction = tk.Label(self.root, text="Choose a TSP algorithm")
         instruction.pack(pady=10, padx = 10)
 
-        #SIDEBAR 
+
         sidebar = tk.Frame(self.root)
         sidebar.pack(side="left", fill="y",padx=20, pady=20)
 
 
-        #FRAMING THE ALGORITHMS RADIOBUTTONS
-        tk.Radiobutton(sidebar, text="Nearest Neighbour", variable=self.algorithmChoice, value=1).pack(anchor="w")
-        tk.Radiobutton(sidebar, text="Brute Force", variable=self.algorithmChoice, value=2).pack(anchor="w")
-        tk.Radiobutton(sidebar, text="Two Opt", variable=self.algorithmChoice, value=3).pack(anchor="w")
+
+        tk.Radiobutton(sidebar, text="Nearest Neighbour", variable = self.algorithmChoice, value = 1).pack(anchor="w")
+        tk.Radiobutton(sidebar, text="Brute Force", variable = self.algorithmChoice, value = 2).pack(anchor="w")
+        tk.Radiobutton(sidebar, text="Two Opt", variable = self.algorithmChoice, value = 3).pack(anchor="w")
         tk.Radiobutton(sidebar, text = "Held Karp", variable = self.algorithmChoice, value = 4).pack(anchor = "w")
         tk.Radiobutton(sidebar, text ="Branch and Bound", variable = self.algorithmChoice, value = 5).pack(anchor = "w")
 
 
-        #OUTPUT LABELS:
 
         self.resultsFrame = tk.Frame(self.root, bd = 2, relief = "solid")
         self.resultsFrame.pack(side = "right", fill = "both", expand = True, padx = 20, pady = 20)
 
-        self.distanceLabel = tk.Label(self.resultsFrame, text = "Distance: --", font = ("Helvetica", 14))
+        self.distanceLabel = tk.Label(self.resultsFrame, text = (f"Distance: ____ kilometers"), font = ("Helvetica", 14))
         self.distanceLabel.pack(pady=10)
 
-        self.runtimeLabel = tk.Label(self.resultsFrame, text = "Runtime: --", font = ("Helvetica", 14))
+        self.runtimeLabel = tk.Label(self.resultsFrame, text = (f"Runtime: ____ seconds "), font = ("Helvetica", 14))
         self.runtimeLabel.pack(pady=10)
 
+        self.mapLabel = tk.Label(self.resultsFrame, text = ("Map"), font = ("Helvetica", 30))
+        self.mapLabel.pack(anchor = "e", pady = 10)
+        
 
-        #FILE BUTTONS
-        tk.Button(sidebar, text = "Choose File", command = self.choose_file).pack(pady=10)
-        tk.Button(sidebar, text = "Default coordinates", command = lambda:self.coordinateChoice.set("Coords.txt"))
 
-        tk.Button(sidebar, text="default coords", command = lambda: filename.set("Coords.txt")).place(x=20, y=20)
-        tk.Button(sidebar, text = "Add your coordinate file", command = self.choose_file).place(x=20, y=60)
+        self.fileLabel = tk.Label(sidebar, textvariable = self.coordinateChoice, wraplength=250)
+        self.fileLabel.pack(pady=5)
 
+
+   
+        tk.Button(sidebar, text = "default coordinates (testing)", command = self.open_default_coords, bg = "forest green").pack(fill="x", pady=5)
+        tk.Button(sidebar, text = "Choose coordinates", command = self.choose_file, bg = "forest green").pack(fill="x", pady=5)
+
+
+  
+        tk.Button(sidebar, text = "SOLVE", command = self.run_solver, bg = "firebrick1").pack(fill = "x", pady = 10)
 
 
 
     def open_default_coords(self):
-        filename = loadDefaultCities
-            #title = "default coordinates (testing)",
+        self.coordinateChoice.set("Coords.txt")
+            
 
 
     def choose_file(self):
+        filename = filedialog.askopenfilename(title = "Select coordinate file", filetypes=[("Text files","*.txt")])
+        if len(filename) > 0 :
+            self.coordinateChoice.set(filename)
 
-        coordinateChoice = tk.StringVar(value="Short_Coords.txt")
-
-        filename = filedialog.askopenfilename(
-            title="Select coordinate file",
-            filetypes=[("Text files","*.txt")]
-        )
-
-
-
-
-
-    def coordinate_buttons(self):
-        pass
-
-
-
-
-'''
-
-        progress_window.geometry("700x300+1200+100")
-
-        gifFrame = tk.Frame(progress_window)
-        gifFrame.pack(pady=10)
-
-        gif_label = tk.Label(gifFrame)
-        gif_label.pack(side=tk.LEFT, padx=10)
-
-        distanceReveal = tk.Label(gifFrame, text = "Calculating distance: ", font = ("Book Antiqua", 14))
-        distanceReveal.pack()
-        
-        timerLabel = tk.Label(gifFrame, text="Runtime: ", font = ("Helvetica", 14))
-        timerLabel.pack(side=tk.LEFT, padx=10)
-
-        #aanimates the gif
-        def animate(frame_number=0):
-            if progress_window.winfo_exists():
-                gif_label.config(image=frames[frame_number])
-                progress_window.after(100, animate, (frame_number + 1) % len(frames))
-
-        animate()
-
-        
-        route = solver.solve(cities)
-        totalDistance = 0
-
-        #############################################
-        #testing:
-        #route = solver.solve(cities)
-        print(route)
-        print(type)
-
-
-
-        for i in range(len(route)):
-            geographicDistance = geographicDistanceCalc(route[i], route[(i + 1) % len(route)])
-            totalDistance += geographicDistance
-
-
-        #totalDistance = (route)
-        distanceReveal.config(text = f"Distance travelled: {totalDistance:.6f} Kilometers")
-
-        timeEnd = time.perf_counter()
-        runtime = timeEnd - timeStart
-        timerLabel.config(text = f"Runtime: {runtime:.6f} seconds")
-        
-        print(f"Runtime: {runtime:.6f} seconds")
-        #gif_label.destroy()
-        #progress_window.destroy()
-
-        plotter = Plotter(route)
-        plotter.drawGraph()
-
-    except Exception as e:
-        messagebox.showerror("Error", str(e))
-
-
-
-root = tk.Tk()
-root.title("TSP Solver")
-root.geometry("3000x1500")
-
-##background gif handling
-#bgGif = Image.open("EarthRotating.gif")
-#bgFrames = []
-#try:
-#    while True:
-#        frame_image = bgGif.copy().resize((1500,1200), Image.LANCZOS)
-#        frame = ImageTk.PhotoImage(frame_image)
-#
-#        bgFrames.append(frame)
-#        bgGif.seek(len(bgFrames))
-#except EOFError:
-#    pass
-
-bgLabel = tk.Label(root)
-bgLabel.place(x = 20, y = 20, relwidth=1, relheight=1)
-
-def animate_bg(frame_number = 0):
-    bgLabel.config(image = bgFrames[frame_number])
-    root.after(100, animate_bg, (frame_number + 1) %len (bgFrames))
-
-animate_bg()
-
-
-
-
-##TITLE SCREEN
-#title = tk.Label(root, text="TSP Solver", font = ("Helvetica", 48, "bold"))
-#title.pack(pady=20)
-
-
-
-
-##variables that represent the choice of the radiobuttons
-#algorithmChoice = tk.IntVar(value=1)
-#coordinateChoice = tk.StringVar(value="Short_Coords.txt")
-#
-#def chooseFile():
-#    filename = filedialog.askopenfilename(title = "select coordinate file", filetypes= [("Text Files", "*.txt")])
-#    if filename:
-#        coordinateChoice.set(filename)#
-#
-#
-#    #return filename
-
-
-#frames the menu with pixel measurements
-menu = tk.Frame(root, width=500, height=100)
-menu.pack()
-
-
-#coordinate handling
-tk.Button(menu, text="default coords", command = lambda: coordinateChoice.set("Coords.txt")).place(x=20, y=20)
-tk.Button(menu, text = "Add your coordinate file", command = chooseFile).place(x=20, y=60)
-
-
-algorithmFrame = tk.Frame(root)
-algorithmFrame.pack(pady = 50)
-algorithmLabel = tk.Label(algorithmFrame, text="Choose a TSP algorithm:")
-algorithmLabel.pack()
-
-#instruction = tk.Label( root, text="Choose a TSP algorithm")
-#instruction.pack(pady=10, padx = 10)
-
-#algorithm selection handling
-tk.Radiobutton( algorithmFrame, text="Nearest Neighbour", variable=algorithmChoice, value = 1).pack(anchor="w", padx=100, pady = 10)
-tk.Radiobutton(algorithmFrame, text="Brute force", variable=algorithmChoice, value= 2).pack(anchor="w", padx=100, pady = 10)
-tk.Radiobutton(algorithmFrame, text="Two Opt Heuristic", variable = algorithmChoice,value =  3).pack(anchor="w", padx=100, pady = 10)
-tk.Radiobutton(algorithmFrame, text = "Held Karp", variable = algorithmChoice, value = 4).pack(anchor="w", padx=100, pady=10)
-tk.Radiobutton(algorithmFrame, text = "Branch and bound", variable = algorithmChoice, value = 5).pack(anchor = "w", padx=100, pady=10)
-
-
-
-runButton = tk.Button(root, text = "Solve", width = 20, command=lambda: run_solver(algorithmChoice.get()))
-
-
-runButton.pack(pady = 10)
-
-
-
-'''
 
 def main():
     root = tk.Tk()
-    #app = TSPApplication(root)
+    app = TSPapplication(root)
     root.mainloop()
 
 if __name__ == "__main__":
