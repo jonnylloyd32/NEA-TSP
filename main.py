@@ -564,7 +564,7 @@ class TSP:
 
 
 
-class TSPapplication:
+class Application:
 
     def __init__(self, root):
 
@@ -598,19 +598,8 @@ class TSPapplication:
 
 
             cities = loadCities(self.coordinateChoice.get())
-            choice = self.algorithmChoice.get()
+            #choice = self.algorithmChoice.get()
 
-            
-            #gif = Image.open("hood_irony_walking.gif")
-            #frames = []
-#
-#            try:
-#                while True:
-#                    frame = ImageTk.PhotoImage(gif.copy())
-#                    frames.append(frame)
-#                    gif.seek(len(frames))
-#            except:
-#                pass
 
             cities = loadCities(self.coordinateChoice.get())
 
@@ -650,6 +639,7 @@ class TSPapplication:
             messagebox.showerror("Error", str(e))
 
 
+
         #UPDATES DISTANCE AND TIMER
 
         totalDistance = self.distance_calculation(route)
@@ -662,15 +652,15 @@ class TSPapplication:
 
     #BACKGROUND GIF GRAPHICS
     def backgroundGIF(self):
-
-        self.bgGif = Image.open("EarthRotating.gif")
+        
+        self.GIF = Image.open("EarthRotating.gif")
         self.bgFrames = []
         try:
             while True:
 
-                frame_image = self.bgGif.copy().resize((3000, 1500), Image.LANCZOS)
+                frame_image = self.GIF.copy().resize((3000, 1500), Image.LANCZOS)
                 self.bgFrames.append(ImageTk.PhotoImage(frame_image))
-                self.bgGif.seek(len(self.bgFrames))
+                self.GIF.seek(len(self.bgFrames))
 
         except EOFError:
             pass
@@ -708,16 +698,17 @@ class TSPapplication:
 
 
     def create_widgets(self):
-
-
-        title = tk.Label(self.root, text = "Travelling Salesman Problem solver", font = ("Helvetica", 48, "bold"))
+        title = tk.Label(self.root, text = "Travelling Salesman Problem solver", font = ("normal", 50, "bold"))
         title.pack(pady= 20)
         instruction = tk.Label(self.root, text="Choose a TSP algorithm")
         instruction.pack(pady=10, padx = 10)
 
 
         sidebar = tk.Frame(self.root)
-        sidebar.pack(side="left", fill="y",padx=20, pady=20)
+        sidebar.pack(side="left", fill = "y",padx = 20, pady = 20)
+
+        mapframe = tk.Frame(self.root, bd = 3, relief = "solid")
+        mapframe.pack(side = "right", fill = "y", expand = True, padx = 20, pady =10)
 
 
 
@@ -729,16 +720,16 @@ class TSPapplication:
 
 
 
-        self.resultsFrame = tk.Frame(self.root, bd = 2, relief = "solid")
+        self.resultsFrame = tk.Frame(self.root, bd = 3, relief = "solid")
         self.resultsFrame.pack(side = "right", fill = "both", expand = True, padx = 20, pady = 20)
 
-        self.distanceLabel = tk.Label(self.resultsFrame, text = (f"Distance: ____ kilometers"), font = ("Helvetica", 14))
+        self.distanceLabel = tk.Label(self.resultsFrame, text = (f"Distance: ____ kilometers"), font = ("Arial",14))
         self.distanceLabel.pack(pady=10)
 
-        self.runtimeLabel = tk.Label(self.resultsFrame, text = (f"Runtime: ____ seconds "), font = ("Helvetica", 14))
+        self.runtimeLabel = tk.Label(self.resultsFrame, text = (f"Runtime: ____ seconds "), font = ("Arial",14))
         self.runtimeLabel.pack(pady=10)
 
-        self.mapLabel = tk.Label(self.resultsFrame, text = ("Map"), font = ("Helvetica", 30))
+        self.mapLabel = tk.Label(self.resultsFrame, text = ("Map"), font = ("Arial",30))
         self.mapLabel.pack(anchor = "e", pady = 10)
         
 
@@ -748,21 +739,18 @@ class TSPapplication:
 
 
    
-        tk.Button(sidebar, text = "default coordinates (testing)", command = self.open_default_coords, bg = "forest green").pack(fill="x", pady=5)
-        tk.Button(sidebar, text = "Choose coordinates", command = self.choose_file, bg = "forest green").pack(fill="x", pady=5)
+        tk.Button(sidebar, text = "default coordinates (testing)", command = self.openDefaultCoords, bg = "forest green").pack(fill="x", pady=5)
+        tk.Button(sidebar, text = "Choose coordinates", command = self.chooseFile, bg = "forest green").pack(fill="x", pady=5)
 
-
-  
         tk.Button(sidebar, text = "SOLVE", command = self.run_solver, bg = "firebrick1").pack(fill = "x", pady = 10)
 
 
 
-    def open_default_coords(self):
+    def openDefaultCoords(self):
         self.coordinateChoice.set("Coords.txt")
-            
 
 
-    def choose_file(self):
+    def chooseFile(self):
         filename = filedialog.askopenfilename(title = "Select coordinate file", filetypes=[("Text files","*.txt")])
         if len(filename) > 0 :
             self.coordinateChoice.set(filename)
@@ -770,7 +758,7 @@ class TSPapplication:
 
 def main():
     root = tk.Tk()
-    app = TSPapplication(root)
+    app = Application(root)
     root.mainloop()
 
 if __name__ == "__main__":
