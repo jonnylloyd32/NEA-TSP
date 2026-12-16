@@ -575,13 +575,14 @@ class Application:
 
         self.algorithmChoice = tk.IntVar(value = 1)
         self.coordinateChoice = tk.StringVar(value = "Short_Coords.txt")
-
+        self.loadBackgroundImage()
         self.create_widgets()
 
         self.totalDistance = 0
         self.runtime = 0
 
         #self.backgroundGIF()
+        
 
 
 
@@ -652,6 +653,7 @@ class Application:
 
     #BACKGROUND GIF GRAPHICS
     def backgroundGIF(self):
+        print("loading background")
         
         self.GIF = Image.open("EarthRotating.gif")
         self.bgFrames = []
@@ -712,30 +714,30 @@ class Application:
 
 
 
-        tk.Radiobutton(sidebar, text="Nearest Neighbour", variable = self.algorithmChoice, value = 1).pack(anchor="w")
-        tk.Radiobutton(sidebar, text="Brute Force", variable = self.algorithmChoice, value = 2).pack(anchor="w")
-        tk.Radiobutton(sidebar, text="Two Opt", variable = self.algorithmChoice, value = 3).pack(anchor="w")
+        tk.Radiobutton(sidebar, text = "Nearest neighbour", variable = self.algorithmChoice, value = 1).pack(anchor = "w")
+        tk.Radiobutton(sidebar, text= "Brute force", variable = self.algorithmChoice, value = 2).pack(anchor = "w")
+        tk.Radiobutton(sidebar, text ="Two Opt", variable = self.algorithmChoice, value = 3).pack(anchor = "w")
         tk.Radiobutton(sidebar, text = "Held Karp", variable = self.algorithmChoice, value = 4).pack(anchor = "w")
         tk.Radiobutton(sidebar, text ="Branch and Bound", variable = self.algorithmChoice, value = 5).pack(anchor = "w")
 
 
 
         self.resultsFrame = tk.Frame(self.root, bd = 3, relief = "solid")
-        self.resultsFrame.pack(side = "right", fill = "both", expand = True, padx = 20, pady = 20)
+        self.resultsFrame.pack(side = "right", fill = "both", padx = 20, pady = 20)
 
-        self.distanceLabel = tk.Label(self.resultsFrame, text = (f"Distance: ____ kilometers"), font = ("Arial",14))
-        self.distanceLabel.pack(pady=10)
+        self.distanceLabel = tk.Label(sidebar, text = (f"Distance: ____ kilometers"), font = ("Arial", 14))
+        self.distanceLabel.pack(fill="x", pady=5)
 
-        self.runtimeLabel = tk.Label(self.resultsFrame, text = (f"Runtime: ____ seconds "), font = ("Arial",14))
-        self.runtimeLabel.pack(pady=10)
+        self.runtimeLabel = tk.Label(sidebar, text = (f"Runtime: ____ seconds "), font = ("Arial", 14))
+        self.runtimeLabel.pack(fill="x", pady=5)
 
-        self.mapLabel = tk.Label(self.resultsFrame, text = ("Map"), font = ("Arial",30))
-        self.mapLabel.pack(anchor = "e", pady = 10)
+        #self.mapLabel = tk.Label(self.resultsFrame, text = ("Map"), font = ("Arial",30))
+        #self.mapLabel.pack(anchor = "e", pady = 10)
         
 
 
         self.fileLabel = tk.Label(sidebar, textvariable = self.coordinateChoice, wraplength=250)
-        self.fileLabel.pack(pady=5)
+        self.fileLabel.pack(pady = 5)
 
 
    
@@ -743,6 +745,18 @@ class Application:
         tk.Button(sidebar, text = "Choose coordinates", command = self.chooseFile, bg = "forest green").pack(fill="x", pady=5)
 
         tk.Button(sidebar, text = "SOLVE", command = self.run_solver, bg = "firebrick1").pack(fill = "x", pady = 10)
+
+    def loadBackgroundImage(self):
+        #loads the image into a variable
+        self.BackgroundImage = Image.open("Earth2.png")
+        #resizes the image and applies it to tkinter
+        self.BackgroundImage = self.BackgroundImage.resize((1500, 1200), Image.Resampling.LANCZOS)
+        self.BackgroundImage = ImageTk.PhotoImage(self.BackgroundImage)
+        #places it into the background and moulds it into the menu
+        self.background_label = tk.Label(self.root, image = self.BackgroundImage)
+        self.background_label.place(x = 0, y = 0, relheight = 1, relwidth = 1)
+
+        self.background_label.lower()
 
 
 
@@ -754,6 +768,8 @@ class Application:
         filename = filedialog.askopenfilename(title = "Select coordinate file", filetypes=[("Text files","*.txt")])
         if len(filename) > 0 :
             self.coordinateChoice.set(filename)
+
+
 
 
 def main():
