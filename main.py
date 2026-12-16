@@ -651,37 +651,13 @@ class Application:
 
 
 
-    #BACKGROUND GIF GRAPHICS
-    def backgroundGIF(self):
-        print("loading background")
-        
-        self.GIF = Image.open("EarthRotating.gif")
-        self.bgFrames = []
-        try:
-            while True:
-
-                frame_image = self.GIF.copy().resize((3000, 1500), Image.LANCZOS)
-                self.bgFrames.append(ImageTk.PhotoImage(frame_image))
-                self.GIF.seek(len(self.bgFrames))
-
-        except EOFError:
-            pass
-
-        self.background_label = tk.Label(self.root)
-        self.background_label.place(x=0, y=0, relwidth=1, relheight=1)
-
-        #self.animateBackground()
-
-
-
-
     
     #ANIMATING THE BACKGROUND GIF
 
     #def animateBackground(self, frame_number=0):
     #    self.background_label.config(image = self.bgFrames[frame_number])
     #    self.root.after(100, self.animateBackground, (frame_number + 1) % len(self.bgFrames))
-
+    
 
 
 
@@ -703,14 +679,14 @@ class Application:
         title = tk.Label(self.root, text = "Travelling Salesman Problem solver", font = ("normal", 50, "bold"))
         title.pack(pady= 20)
         instruction = tk.Label(self.root, text="Choose a TSP algorithm")
-        instruction.pack(pady=10, padx = 10)
+        instruction.pack(anchor = "w", padx = 20)
 
 
         sidebar = tk.Frame(self.root)
         sidebar.pack(side="left", fill = "y",padx = 20, pady = 20)
 
-        mapframe = tk.Frame(self.root, bd = 3, relief = "solid")
-        mapframe.pack(side = "right", fill = "y", expand = True, padx = 20, pady =10)
+        #mapframe = tk.Frame(self.root, bd = 0, relief = "solid")
+        #mapframe.pack(side = "right", fill = "y", expand = True, padx = 20, pady =10)
 
 
 
@@ -722,8 +698,8 @@ class Application:
 
 
 
-        self.resultsFrame = tk.Frame(self.root, bd = 3, relief = "solid")
-        self.resultsFrame.pack(side = "right", fill = "both", padx = 20, pady = 20)
+        #self.resultsFrame = tk.Frame(self.root, bd = 0, relief = "solid")
+        #self.resultsFrame.pack(side = "right", fill = "both", padx = 20, pady = 20)
 
         self.distanceLabel = tk.Label(sidebar, text = (f"Distance: ____ kilometers"), font = ("Arial", 14))
         self.distanceLabel.pack(fill="x", pady=5)
@@ -746,9 +722,10 @@ class Application:
 
         tk.Button(sidebar, text = "SOLVE", command = self.run_solver, bg = "firebrick1").pack(fill = "x", pady = 10)
 
+        
     def loadBackgroundImage(self):
         #loads the image into a variable
-        self.BackgroundImage = Image.open("Earth3.jpg")
+        self.BackgroundImage = Image.open("EarthMenu.jpg")
         #resizes the image and applies it to tkinter
         self.BackgroundImage = self.BackgroundImage.resize((1900, 1300), Image.Resampling.LANCZOS)
         self.BackgroundImage = ImageTk.PhotoImage(self.BackgroundImage)
