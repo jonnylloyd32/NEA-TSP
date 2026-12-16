@@ -748,9 +748,9 @@ class Application:
 
     def loadBackgroundImage(self):
         #loads the image into a variable
-        self.BackgroundImage = Image.open("Earth2.png")
+        self.BackgroundImage = Image.open("Earth2.jpg")
         #resizes the image and applies it to tkinter
-        self.BackgroundImage = self.BackgroundImage.resize((1500, 1200), Image.Resampling.LANCZOS)
+        self.BackgroundImage = self.BackgroundImage.resize((2000, 1800), Image.Resampling.LANCZOS)
         self.BackgroundImage = ImageTk.PhotoImage(self.BackgroundImage)
         #places it into the background and moulds it into the menu
         self.background_label = tk.Label(self.root, image = self.BackgroundImage)
